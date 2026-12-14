@@ -1,0 +1,50 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model users {
+  id          Int       @id @default(autoincrement())
+  fullName    String    @map("full_name") @db.VarChar(100)
+  email       String    @unique(map: "email") @db.VarChar(255)
+  password    String    @db.VarChar(255)
+  gender      String?   @db.VarChar(20)
+  dateOfBirth DateTime? @map("date_of_birth") @db.Date
+
+  role            users_role? @default(user)
+  approvalStatus  String      @default("PENDING") @map("approval_status") @db.VarChar(20)
+  isEmailVerified Boolean     @default(false) @map("is_email_verified")
+
+  termsAcceptedAt   DateTime? @map("terms_accepted_at") @db.DateTime(3)
+  privacyAcceptedAt DateTime? @map("privacy_accepted_at") @db.DateTime(3)
+
+  createdAt DateTime? @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at") @db.DateTime(3)
+
+  emailVerificationOtp emailVerificationOtp?
+
+  @@map("users")
+}
+
+model emailVerificationOtp {
+  id         Int      @id @default(autoincrement())
+  userId     Int      @unique @map("user_id")
+  codeHash   String   @map("code_hash") @db.Char(64)
+  expiresAt  DateTime @map("expires_at") @db.DateTime(3)
+  attempts   Int      @default(0)
+  lastSentAt DateTime @default(now()) @map("last_sent_at") @db.DateTime(3)
+  createdAt  DateTime @default(now()) @map("created_at") @db.DateTime(3)
+
+  user users @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("email_verification_otps")
+}
+
+enum users_role {
+  user
+  admin
+}
